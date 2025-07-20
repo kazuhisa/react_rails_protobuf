@@ -1,72 +1,56 @@
 import axios from 'axios';
-import type { ApiResponse, ApiError } from '../types';
+import { API_CONFIG } from '../utils/config';
 
-interface AxiosErrorResponse {
-    response?: {
-        data?: {
-            error?: string;
-            message?: string;
-        };
-        status?: number;
-    };
-    message?: string;
-}
+// APIクライアントのインスタンスを作成
+export const apiClient = axios.create({
+    baseURL: API_CONFIG.baseURL,
+    headers: {
+        'Content-Type': 'application/json',
+    },
+    withCredentials: true, // Cookieを含める（セッション管理のため）
+});
 
-class ApiClient {
-    private client: ReturnType<typeof axios.create>;
+// CSRFトークンを取得してヘッダーに設定する関数
+let csrfToken: string | null = null;
 
-    constructor() {
-        this.client = axios.create({
-            baseURL: 'http://localhost:3000/api', // Rails APIのベースURL
-            headers: {
-                'Content-Type': 'application/json',
-                'Accept': 'application/json',
-            },
-            withCredentials: true, // Cookie認証用
-        });
+export const getCSRFToken = async (): Promise<string> => {
+    if (!csrfToken) {
+        try {
+            const response = await apiClient.get('/api/v1/auth/csrf');
+            csrfToken = (response.data as { csrf_token: string }).csrf_token;
+        } catch (error) {
+            console.warn('CSRF token fetch failed:', error);
+            csrfToken = '';
+        }
+    }
+    return csrfToken || '';
+};
 
-        // レスポンスインターセプター
-        this.client.interceptors.response.use(
-            (response) => response,
-            (error: AxiosErrorResponse) => {
-                const apiError: ApiError = {
-                    error: error.response?.data?.error || 'Unknown error',
-                    message: error.response?.data?.message || error.message || 'An error occurred',
-                    status: error.response?.status || 500,
-                };
-                return Promise.reject(apiError);
+// リクエストインターセプター: CSRFトークンを自動で追加
+apiClient.interceptors.request.use(
+    (config) => {
+        // POST, PUT, DELETE リクエストにCSRFトークンを追加
+        if (['post', 'put', 'delete', 'patch'].includes(config.method?.toLowerCase() || '')) {
+            // CSRFトークンは必要に応じて設定します（同期処理）
+            if (config.headers) {
+                config.headers['X-CSRF-Token'] = 'will-be-set-by-rails';
             }
-        );
+        }
+        return config;
+    },
+    (error) => {
+        return Promise.reject(error);
     }
+);
 
-    // GET リクエスト
-    async get<T>(url: string): Promise<ApiResponse<T>> {
-        const response = await this.client.get<ApiResponse<T>>(url);
-        return response.data;
+// レスポンスインターセプター: エラーハンドリング
+apiClient.interceptors.response.use(
+    (response) => response,
+    (error) => {
+        if (error.response?.status === 401) {
+            // 認証エラーの場合、ログイン画面にリダイレクト
+            window.location.href = '/login';
+        }
+        return Promise.reject(error);
     }
-
-    // POST リクエスト
-    async post<T>(url: string, data?: unknown): Promise<ApiResponse<T>> {
-        const response = await this.client.post<ApiResponse<T>>(url, data);
-        return response.data;
-    }
-
-    // PUT リクエスト
-    async put<T>(url: string, data?: unknown): Promise<ApiResponse<T>> {
-        const response = await this.client.put<ApiResponse<T>>(url, data);
-        return response.data;
-    }
-
-    // DELETE リクエスト
-    async delete<T>(url: string): Promise<ApiResponse<T>> {
-        const response = await this.client.delete<ApiResponse<T>>(url);
-        return response.data;
-    }
-
-    // CSRFトークン設定（Rails用）
-    setCSRFToken(token: string) {
-        this.client.defaults.headers.common['X-CSRF-Token'] = token;
-    }
-}
-
-export const apiClient = new ApiClient();
+);

@@ -1,4 +1,5 @@
 import { useAuth } from '../../hooks/useAuth';
+import { Link } from 'react-router-dom';
 
 export function HomePage() {
     const { user, isAuthenticated, logout } = useAuth();
@@ -39,18 +40,18 @@ export function HomePage() {
                             Please sign in to access your account.
                         </p>
                         <div className="space-x-4">
-                            <a
-                                href="/login"
-                                className="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded"
+                            <Link
+                                to="/login"
+                                className="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded inline-block"
                             >
                                 Sign In
-                            </a>
-                            <a
-                                href="/signup"
-                                className="bg-green-500 hover:bg-green-700 text-white font-bold py-2 px-4 rounded"
+                            </Link>
+                            <Link
+                                to="/signup"
+                                className="bg-green-500 hover:bg-green-700 text-white font-bold py-2 px-4 rounded inline-block"
                             >
                                 Sign Up
-                            </a>
+                            </Link>
                         </div>
                     </div>
                 )}

@@ -20,6 +20,9 @@ gem "jbuilder"
 # User authentication solution for Rails with Warden
 gem "devise"
 
+# Enable Cross-Origin Resource Sharing (CORS) for API
+gem "rack-cors"
+
 # Use Active Model has_secure_password [https://guides.rubyonrails.org/active_model_basics.html#securepassword]
 # gem "bcrypt", "~> 3.1.7"
 

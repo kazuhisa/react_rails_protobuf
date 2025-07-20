@@ -2,7 +2,18 @@ Rails.application.routes.draw do
   devise_for :users
   root "home#index"
   get "home/index"
-  # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
+
+  # API routes
+  namespace :api do
+    namespace :v1 do
+      # 認証関連
+      post 'auth/login', to: 'auth#create'
+      post 'auth/signup', to: 'auth#signup'
+      delete 'auth/logout', to: 'auth#destroy'
+      get 'auth/me', to: 'auth#show'
+      get 'auth/csrf', to: 'auth#csrf'
+    end
+  end  # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
 
   # Reveal health status on /up that returns 200 if the app boots with no exceptions, otherwise 500.
   # Can be used by load balancers and uptime monitors to verify that the app is live.
