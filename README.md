@@ -9,10 +9,15 @@ Rails 8 + React + Protocol Buffers を統合したWebアプリケーションプ
 - Devise認証システム（ログイン/ログアウト/サインアップ）
 - 基本的なUI（ホームページ、認証状態表示）
 - Dev Container環境
+- React TypeScript フロントエンド環境
+- TailwindCSS スタイリング
+- 認証用React hooks とコンポーネント
+- API通信インフラ（Axios）
 
 ### 🏗️ 実装予定
-- React コンポーネント統合
+- React フロントエンドとRails APIの統合
 - Protocol Buffers による API通信
+- 認証システムのフロントエンド統合
 - フロントエンド機能拡張
 
 ## 📋 必要要件
@@ -50,28 +55,43 @@ bin/rails server
 ## 🏃‍♂️ アプリケーションの起動
 
 ```bash
-# 開発サーバー起動
+# 開発サーバー起動（Rails）
 bin/rails server
 
+# 開発サーバー起動（React）
+cd frontend && npm run dev
+
 # または VS Code タスクを使用
-# Ctrl+Shift+P -> "Tasks: Run Task" -> "Start Rails Server"
+# Ctrl+Shift+P -> "Tasks: Run Task" -> "Start Both Servers"
 ```
 
-アプリケーションは http://localhost:3000 でアクセス可能です。
+アプリケーションは以下のURLでアクセス可能です：
+- **Rails API**: http://localhost:3000
+- **React Frontend**: http://localhost:5173
 
 ## 🗂️ プロジェクト構造
 
 ```
 app/
-├── controllers/         # コントローラー
-├── models/             # モデル（User with Devise）
-├── views/              # ビュー（ERB テンプレート）
-└── javascript/         # JavaScript/React（予定）
+├── controllers/         # Rails コントローラー
+├── models/             # Rails モデル（User with Devise）
+├── views/              # Rails ビュー（ERB テンプレート）
+└── javascript/         # Rails JavaScript
+
+frontend/
+├── src/
+│   ├── components/     # React コンポーネント
+│   ├── hooks/          # React カスタムフック
+│   ├── services/       # API通信サービス
+│   ├── types/          # TypeScript型定義
+│   └── utils/          # ユーティリティ関数
+├── package.json        # Node.js依存関係
+└── vite.config.ts      # Vite設定
 
 config/
-├── routes.rb           # ルーティング設定
+├── routes.rb           # Rails ルーティング設定
 ├── database.yml        # データベース設定
-└── initializers/       # 初期化設定
+└── initializers/       # Rails 初期化設定
 
 db/
 ├── migrate/            # マイグレーションファイル
@@ -100,10 +120,11 @@ bin/rails test:system
 
 - **Backend**: Rails 8.0.2 + Puma
 - **Authentication**: Devise
-- **Frontend**: Stimulus + Turbo (+ React予定)
+- **Frontend**: React 19 + TypeScript + Vite
+- **Styling**: TailwindCSS
+- **API Client**: Axios
 - **Database**: SQLite (dev) / PostgreSQL (prod)
-- **Asset Pipeline**: Propshaft
-- **JavaScript**: Import Maps + ES6 Modules
+- **Asset Pipeline**: Propshaft (Rails) + Vite (React)
 
 ## 🚀 デプロイメント
 
